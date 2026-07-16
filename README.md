@@ -53,7 +53,7 @@ To bypass the need for external parsing plugins, the API connector is configured
 
 ```json
 {
-  "model": "gpt-4o",
+  "model": "llama-3.1-8b-instant",
   "messages": [
     {
       "role": "system",
