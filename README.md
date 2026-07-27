@@ -7,7 +7,7 @@ https://devkindness01-28864.bubbleapps.io/version-test
 
 ## Executive Overview
 
-Traditional pet matching relies on rigid, rule-based quizzes that fail to capture the qualitative reality of an owner’s household. This MVP demonstrates a modern alternative: combining an intuitive **no-code frontend (Bubble.io)** with a **high-throughput LLM pipeline (Groq AI / OpenAI API)**.
+Traditional pet matching relies on rigid, rule-based quizzes that fail to capture the qualitative reality of an owner’s household. This MVP demonstrates a modern alternative: combining an intuitive **no-code frontend (Bubble.io)** with a **high-throughput LLM pipeline (grok AI / OpenAI API)**.
 
 By employing native JSON validation techniques and robust input-sanitization workflows, this architecture outputs structured data directly into the client UI with sub-second latencies—all without relying on heavy, fragile third-party RegEx plugins.
 
@@ -54,19 +54,48 @@ To bypass the need for external parsing plugins, the API connector is configured
 
 ```json
 {
-  "model": "llama-3.1-8b-instant",
-  "messages": [
-    {
-      "role": "system",
-      "content": "You are PawLenx AI, a professional pet matchmaker. Analyze the user's lifestyle variables and return exactly 3 matched pet breeds, their compatibility scores (0-100), and a concise 2-sentence match reasoning. You MUST output a valid JSON object matching this schema precisely: {\"breeds\": [{\"name\": \"Breed Name\", \"score\": 95, \"reason\": \"Detailed matching rationale...\"}]}"
-    },
+  "model": "grok-4-3",
+  "stream": false,
+  "input": [
     {
       "role": "user",
-      "content": "Analyze parameters: Home: <step1_text> | Lifestyle: <step2_text> | Preferences: <step3_text> | Dealbreakers: <step4_text>"
+      "content": [
+        {
+          "type": "input_text",
+          "text": "You are Pawfect AI, a pet matchmaker. Home Environment: <step1_text>, Lifestyle/Schedule: <step2_text>, Personal Preference: <step3_text>, Dealbreakers: <step4_text>."
+        }
+      ]
     }
   ],
-  "response_format": { "type": "json_object" }
+  "text": {
+    "format": {
+      "type": "json_schema",
+      "name": "pet_response",
+      "strict": true,
+      "schema": {
+        "type": "object",
+        "properties": {
+          "breed1_name": { "type": "string" },
+          "breed1_reason": { "type": "string" },
+          "breed1_score": { "type": "string" },
+          "breed2_name": { "type": "string" },
+          "breed2_reason": { "type": "string" },
+          "breed2_score": { "type": "string" },
+          "breed3_name": { "type": "string" },
+          "breed3_reason": { "type": "string" },
+          "breed3_score": { "type": "string" }
+        },
+        "required": [
+          "breed1_name", "breed1_reason", "breed1_score",
+          "breed2_name", "breed2_reason", "breed2_score",
+          "breed3_name", "breed3_reason", "breed3_score"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
 }
+
 
 ```
 
